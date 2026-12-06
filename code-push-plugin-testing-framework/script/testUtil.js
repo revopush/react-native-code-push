@@ -2,7 +2,6 @@
 var archiver = require("archiver");
 var child_process = require("child_process");
 var fs = require("fs");
-var replace = require("replace");
 var Q = require("q");
 var TestUtil = (function () {
     function TestUtil() {
@@ -88,7 +87,10 @@ var TestUtil = (function () {
      */
     TestUtil.replaceString = function (filePath, regex, replacement) {
         console.log("replacing \"" + regex + "\" with \"" + replacement + "\" in " + filePath);
-        replace({ regex: regex, replacement: replacement, recursive: false, silent: true, paths: [filePath] });
+        // Global, whole-file regex replacement, matching the behavior of the
+        // (now removed) "replace" package with its default "g" flag.
+        var content = fs.readFileSync(filePath, "utf8");
+        fs.writeFileSync(filePath, content.replace(new RegExp(regex, "g"), replacement));
     };
     /**
      * Copies a file from a given location to another.
