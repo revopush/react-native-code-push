@@ -10,9 +10,6 @@ import { Platform, PluginTestingFramework, ProjectManager, setupTestRunScenario,
 
 import Q = require("q");
 
-import del = require("del");
-import {isOldArchitecture} from "code-push-plugin-testing-framework/script/testConfig";
-
 //////////////////////////////////////////////////////////////////////////////////////////
 // Create the platforms to run the tests on.
 
@@ -245,7 +242,7 @@ class RNIOS extends Platform.IOS implements RNPlatform {
                     if (!RNIOS.iosFirstBuild[projectDirectory]) {
                         const iosBuildFolder = path.join(iOSProject, "build");
                         if (fs.existsSync(iosBuildFolder)) {
-                            del.sync([iosBuildFolder], { force: true });
+                            fs.rmSync(iosBuildFolder, { recursive: true, force: true });
                         }
                         RNIOS.iosFirstBuild[projectDirectory] = true;
                         return this.buildApp(projectDirectory);
@@ -280,13 +277,12 @@ class RNProjectManager extends ProjectManager {
                 const fileInFrom: string = path.join(directoryFrom, file);
                 const fileInTo: string = path.join(directoryTo, file);
 
-                try { fileStats = fs.statSync(fileInFrom); } catch (e) { /* fs.statSync throws if the file doesn't exist. */ }
+                try { fileStats = fs.statSync(fileInFrom); } catch { /* fs.statSync throws if the file doesn't exist. */ }
 
                 // If it is a file, just copy directly
                 if (fileStats && fileStats.isFile()) {
                     promises.push(TestUtil.copyFile(fileInFrom, fileInTo, true));
-                }
-                else {
+                } else {
                     // If it is a directory, create the directory if it doesn't exist on the target and then copy over
                     if (!fs.existsSync(fileInTo)) mkdirp.sync(fileInTo);
                     promises.push(copyDirectoryRecursively(fileInFrom, fileInTo));
@@ -304,9 +300,9 @@ class RNProjectManager extends ProjectManager {
      * Creates a new test application at the specified path, and configures it
      * with the given server URL, android and ios deployment keys.
      */
-    public setupProject(projectDirectory: string, templatePath: string, appName: string, appNamespace: string, version?: string): Q.Promise<void> {
+    public setupProject(projectDirectory: string, templatePath: string, appName: string, _appNamespace: string, _version?: string): Q.Promise<void> {
         if (fs.existsSync(projectDirectory)) {
-            del.sync([projectDirectory], { force: true });
+            fs.rmSync(projectDirectory, { recursive: true, force: true });
         }
         mkdirp.sync(projectDirectory);
 
@@ -375,7 +371,7 @@ class RNProjectManager extends ProjectManager {
         const bundlePath: string = path.join(bundleFolder, bundleName);
         const deferred = Q.defer<string>();
         fs.exists(bundleFolder, (exists) => {
-            if (exists) del.sync([bundleFolder], { force: true });
+            if (exists) fs.rmSync(bundleFolder, { recursive: true, force: true });
             mkdirp.sync(bundleFolder);
             deferred.resolve(undefined);
         });
@@ -429,7 +425,7 @@ class RNProjectManager extends ProjectManager {
     /**
      * Cleans up a specific platform after tests.
      */
-    public cleanupAfterPlatform(projectDirectory: string, targetPlatform: Platform.IPlatform): Q.Promise<void> {
+    public cleanupAfterPlatform(_projectDirectory: string, _targetPlatform: Platform.IPlatform): Q.Promise<void> {
         // Can't uninstall from command line, so noop.
         return Q<void>(null);
     }
@@ -1103,7 +1099,7 @@ PluginTestingFramework.initializeTests(new RNProjectManager(), supportedTargetPl
                                 ServerUtil.updateResponse = { update_info: noUpdateResponse };
 
                                 Q({})
-                                    .then<void>(p => {
+                                    .then<void>(() => {
                                         projectManager.runApplication(TestConfig.testRunDirectory, targetPlatform);
                                         return ServerUtil.expectTestMessages([
                                             new ServerUtil.AppMessage(ServerUtil.TestMessage.SYNC_STATUS, [ServerUtil.TestMessage.SYNC_UP_TO_DATE])]);
@@ -1116,7 +1112,7 @@ PluginTestingFramework.initializeTests(new RNProjectManager(), supportedTargetPl
                                 ServerUtil.updateResponse = "invalid {{ json";
 
                                 Q({})
-                                    .then<void>(p => {
+                                    .then<void>(() => {
                                         projectManager.runApplication(TestConfig.testRunDirectory, targetPlatform);
                                         return ServerUtil.expectTestMessages([
                                             new ServerUtil.AppMessage(ServerUtil.TestMessage.SYNC_STATUS, [ServerUtil.TestMessage.SYNC_ERROR])]);
@@ -1131,7 +1127,7 @@ PluginTestingFramework.initializeTests(new RNProjectManager(), supportedTargetPl
                                 ServerUtil.updateResponse = { update_info: invalidUrlResponse };
 
                                 Q({})
-                                    .then<void>(p => {
+                                    .then<void>(() => {
                                         projectManager.runApplication(TestConfig.testRunDirectory, targetPlatform);
                                         return ServerUtil.expectTestMessages([
                                             new ServerUtil.AppMessage(ServerUtil.TestMessage.SYNC_STATUS, [ServerUtil.TestMessage.SYNC_ERROR])]);
@@ -1198,7 +1194,7 @@ PluginTestingFramework.initializeTests(new RNProjectManager(), supportedTargetPl
                                 ServerUtil.updateResponse = { update_info: noUpdateResponse };
 
                                 Q({})
-                                    .then<void>(p => {
+                                    .then<void>(() => {
                                         projectManager.runApplication(TestConfig.testRunDirectory, targetPlatform);
                                         return ServerUtil.expectTestMessages([
                                             new ServerUtil.AppMessage(ServerUtil.TestMessage.SYNC_STATUS, [ServerUtil.TestMessage.SYNC_IN_PROGRESS]),
@@ -1212,7 +1208,7 @@ PluginTestingFramework.initializeTests(new RNProjectManager(), supportedTargetPl
                                 ServerUtil.updateResponse = "invalid {{ json";
 
                                 Q({})
-                                    .then<void>(p => {
+                                    .then<void>(() => {
                                         projectManager.runApplication(TestConfig.testRunDirectory, targetPlatform);
                                         return ServerUtil.expectTestMessages([
                                             new ServerUtil.AppMessage(ServerUtil.TestMessage.SYNC_STATUS, [ServerUtil.TestMessage.SYNC_IN_PROGRESS]),
@@ -1228,7 +1224,7 @@ PluginTestingFramework.initializeTests(new RNProjectManager(), supportedTargetPl
                                 ServerUtil.updateResponse = { update_info: invalidUrlResponse };
 
                                 Q({})
-                                    .then<void>(p => {
+                                    .then<void>(() => {
                                         projectManager.runApplication(TestConfig.testRunDirectory, targetPlatform);
                                         return ServerUtil.expectTestMessages([
                                             new ServerUtil.AppMessage(ServerUtil.TestMessage.SYNC_STATUS, [ServerUtil.TestMessage.SYNC_IN_PROGRESS]),

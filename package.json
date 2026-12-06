@@ -15,9 +15,9 @@
   "author": "Revopush",
   "license": "MIT",
   "scripts": {
-    "clean": "shx rm -rf bin",
+    "clean": "node -e \"require('fs').rmSync('bin', { recursive: true, force: true })\"",
     "setup": "npm install --quiet --no-progress",
-    "prebuild:tests": "npm run clean && npm run tslint",
+    "prebuild:tests": "npm run clean && npm run lint",
     "build:tests": "tsc",
     "test": "npm run build:tests && npm run test:setup && npm run test:fast",
     "test:android": "npm run build:tests && npm run test:setup:android && npm run test:fast:android",
@@ -30,40 +30,48 @@
     "test:fast:ios": "mocha --recursive bin/test --ios",
     "test:debugger:android": "mocha --recursive --inspect-brk=0.0.0.0 bin/test --android",
     "test:debugger:ios": "mocha --recursive --inspect-brk=0.0.0.0 bin/test --ios",
-    "tslint": "tslint -c tslint.json test/**/*.ts"
+    "lint": "eslint test",
+    "lint:fix": "eslint test --fix"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/revopush/react-native-code-push"
   },
   "dependencies": {
-    "code-push": "4.2.3",
-    "glob": "^7.1.7",
-    "hoist-non-react-statics": "^3.3.2",
-    "inquirer": "^8.1.5",
-    "plist": "^3.0.4",
-    "semver": "^7.3.5",
-    "xcode": "3.0.1"
+    "@revopush/code-push": "4.7.0",
+    "hoist-non-react-statics": "^3.3.2"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^5.10.0",
     "@types/assert": "^1.5.2",
     "@types/mkdirp": "^1.0.1",
-    "@types/mocha": "^9.0.0",
+    "@types/mocha": "^10.0.0",
     "@types/node": "^14.0.27",
     "@types/q": "^1.5.4",
     "archiver": "latest",
     "body-parser": "latest",
     "code-push-plugin-testing-framework": "file:./code-push-plugin-testing-framework",
-    "del": "v6.0.0",
+    "eslint": "^10.13.0",
     "express": "latest",
     "mkdirp": "latest",
-    "mocha": "^9.2.0",
+    "mocha": "^11.7.6",
     "q": "^1.5.1",
     "run-sequence": "latest",
-    "shx": "^0.3.4",
     "slash": "^3.0.0",
-    "tslint": "^6.1.3",
-    "typescript": "^4.4.3"
+    "typescript": "^4.9.5",
+    "typescript-eslint": "^8.72.0"
+  },
+  "overrides": {
+    "serialize-javascript": "^7.1.4",
+    "mocha": {
+      "diff": "^8.0.3",
+      "glob": "^14.0.7",
+      "minimatch": "^11.0.9"
+    },
+    "archiver": {
+      "readdir-glob": "^4.0.0"
+    }
   },
   "rnpm": {
     "android": {
@@ -73,10 +81,6 @@
       "sharedLibraries": [
         "libz"
       ]
-    },
-    "commands": {
-      "postlink": "node node_modules/@revopush/react-native-code-push/scripts/postlink/run",
-      "postunlink": "node node_modules/@revopush/react-native-code-push/scripts/postunlink/run"
     }
   }
 }

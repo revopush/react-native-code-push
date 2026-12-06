@@ -100,3 +100,6 @@ packages/
 
 .watchmanconfig
 
+
+# Lint config
+eslint.config.mjs
