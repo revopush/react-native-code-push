@@ -1,5 +1,6 @@
 "use strict";
-var archiver = require("archiver");
+// archiver 8 is ESM-only; require() of it needs Node 20.19+ (see .node-version).
+var ZipArchive = require("archiver").ZipArchive;
 var child_process = require("child_process");
 var fs = require("fs");
 var Q = require("q");
@@ -121,7 +122,7 @@ var TestUtil = (function () {
      */
     TestUtil.archiveFolder = function (sourceFolder, targetFolder, archivePath, isDiff) {
         var deferred = Q.defer();
-        var archive = archiver.create("zip", {});
+        var archive = new ZipArchive();
         console.log("Creating an update archive at: " + archivePath);
         if (fs.existsSync(archivePath)) {
             fs.unlinkSync(archivePath);
