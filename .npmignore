@@ -27,7 +27,6 @@ node_modules/
 npm-debug.log
 
 # Don't publish example apps
-Examples/
 Recipes/
 
 # Don't publish testing code
