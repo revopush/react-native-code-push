@@ -38,7 +38,7 @@ function describeInternal(func, description, spec, scenarioPath) {
                 .catch(function () { });
         });
         if (scenarioPath) {
-            before(function () {
+            beforeAll(function () {
                 return TestContext.projectManager.setupScenario(TestConfig.testRunDirectory, TestConfig.TestNamespace, TestConfig.templatePath, scenarioPath, TestContext.targetPlatform);
             });
         }
@@ -62,12 +62,13 @@ function getDescribe() {
 }
 function itInternal(func, expectation, isCoreTest, assertion) {
     if ((!TestConfig.onlyRunCoreTests || isCoreTest)) {
-        // Create a wrapper around the assertion to set the timeout on the test to 10 minutes.
-        var assertionWithTimeout = function (done) {
-            this.timeout(10 * 2 * 60 * 1000);
-            assertion(done);
+        // Vitest has no done() callback: the test passes when the assertion calls done() and fails when it calls done(error).
+        var assertionAsPromise = function () {
+            return new Promise(function (resolve, reject) {
+                assertion(function (error) { error ? reject(error) : resolve(); });
+            });
         };
-        return it(expectation, assertionWithTimeout);
+        return it(expectation, assertionAsPromise, 10 * 2 * 60 * 1000);
     }
     return null;
 }

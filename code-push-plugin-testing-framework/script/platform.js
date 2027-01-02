@@ -17,11 +17,10 @@ var Android = (function () {
         return "android";
     };
     /**
-     * The command line flag used to determine whether or not this platform should run.
-     * Runs when the flag is present, doesn't run otherwise.
+     * The environment variable that decides whether this platform runs: it runs when the variable is "true".
      */
-    Android.prototype.getCommandLineFlagName = function () {
-        return "--android";
+    Android.prototype.getEnvironmentVariableName = function () {
+        return "ANDROID";
     };
     /**
      * Gets the server url used for testing.
@@ -61,11 +60,10 @@ var IOS = (function () {
         return "ios";
     };
     /**
-     * The command line flag used to determine whether or not this platform should run.
-     * Runs when the flag is present, doesn't run otherwise.
+     * The environment variable that decides whether this platform runs: it runs when the variable is "true".
      */
-    IOS.prototype.getCommandLineFlagName = function () {
-        return "--ios";
+    IOS.prototype.getEnvironmentVariableName = function () {
+        return "IOS";
     };
     /**
      * Gets the server url used for testing.

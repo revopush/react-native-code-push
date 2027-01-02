@@ -6,35 +6,6 @@ var Q = require("q");
 var TestUtil = (function () {
     function TestUtil() {
     }
-    //// Command Line Input Functions
-    /**
-     * Reads a command line option passed to mocha and returns a default if unspecified.
-     */
-    TestUtil.readMochaCommandLineOption = function (optionName, defaultValue) {
-        var optionValue = undefined;
-        for (var i = 0; i < process.argv.length; i++) {
-            if (process.argv[i] === optionName) {
-                if (i + 1 < process.argv.length) {
-                    optionValue = process.argv[i + 1];
-                }
-                break;
-            }
-        }
-        if (!optionValue)
-            optionValue = defaultValue;
-        return optionValue;
-    };
-    /**
-     * Reads command line options passed to mocha.
-     */
-    TestUtil.readMochaCommandLineFlag = function (optionName) {
-        for (var i = 0; i < process.argv.length; i++) {
-            if (process.argv[i] === optionName) {
-                return true;
-            }
-        }
-        return false;
-    };
     //// Utility Functions
     /**
      * Executes a child process and returns a promise that resolves with its output or rejects with its error.
