@@ -9,10 +9,9 @@ declare module 'code-push-plugin-testing-framework/script/platform' {
 	     */
 	    getName(): string;
 	    /**
-	     * The command line flag used to determine whether or not this platform should run.
-	     * Runs when the flag is present, doesn't run otherwise.
+	     * The environment variable that decides whether this platform runs: it runs when the variable is "true".
 	     */
-	    getCommandLineFlagName(): string;
+	    getEnvironmentVariableName(): string;
 	    /**
 	     * Gets the server url used for testing.
 	     */
@@ -75,10 +74,9 @@ declare module 'code-push-plugin-testing-framework/script/platform' {
 	     */
 	    getName(): string;
 	    /**
-	     * The command line flag used to determine whether or not this platform should run.
-	     * Runs when the flag is present, doesn't run otherwise.
+	     * The environment variable that decides whether this platform runs: it runs when the variable is "true".
 	     */
-	    getCommandLineFlagName(): string;
+	    getEnvironmentVariableName(): string;
 	    private static DEFAULT_ANDROID_SERVER_URL;
 	    /**
 	     * Gets the server url used for testing.
@@ -105,10 +103,9 @@ declare module 'code-push-plugin-testing-framework/script/platform' {
 	     */
 	    getName(): string;
 	    /**
-	     * The command line flag used to determine whether or not this platform should run.
-	     * Runs when the flag is present, doesn't run otherwise.
+	     * The environment variable that decides whether this platform runs: it runs when the variable is "true".
 	     */
-	    getCommandLineFlagName(): string;
+	    getEnvironmentVariableName(): string;
 	    private static DEFAULT_IOS_SERVER_URL;
 	    /**
 	     * Gets the server url used for testing.
@@ -396,10 +393,12 @@ declare module 'code-push-plugin-testing-framework/script/testBuilder' {
 	    only(description: string, spec: () => void, scenarioPath?: string): void;
 	    skip(description: string, spec: () => void, scenarioPath?: string): void;
 	}
+	/** Call with no argument when the test passes, or with the error that fails it. */
+	export type Done = (error?: any) => void;
 	export interface ITestBuilderTestDefinition {
-	    (expectation: string, isCoreTest: boolean, assertion: (done: Mocha.Done) => void): void;
-	    only(expectation: string, isCoreTest: boolean, assertion: (done: Mocha.Done) => void): void;
-	    skip(expectation: string, isCoreTest: boolean, assertion: (done: Mocha.Done) => void): void;
+	    (expectation: string, isCoreTest: boolean, assertion: (done: Done) => void): void;
+	    only(expectation: string, isCoreTest: boolean, assertion: (done: Done) => void): void;
+	    skip(expectation: string, isCoreTest: boolean, assertion: (done: Done) => void): void;
 	}
 
 }
@@ -428,14 +427,6 @@ declare module 'code-push-plugin-testing-framework/script/testUtil' {
 	    static CODE_PUSH_TEST_APP_NAME_PLACEHOLDER: string;
 	    static CODE_PUSH_APP_ID_PLACEHOLDER: string;
 	    static PLUGIN_VERSION_PLACEHOLDER: string;
-	    /**
-	     * Reads a command line option passed to mocha and returns a default if unspecified.
-	     */
-	    static readMochaCommandLineOption(optionName: string, defaultValue?: string): string;
-	    /**
-	     * Reads command line options passed to mocha.
-	     */
-	    static readMochaCommandLineFlag(optionName: string): boolean;
 	    /**
 	     * Executes a child process and returns a promise that resolves with its output or rejects with its error.
 	     */

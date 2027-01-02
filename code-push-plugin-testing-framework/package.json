@@ -17,8 +17,6 @@
   "homepage": "https://microsoft.github.io/code-push",
   "dependencies": {
     "base-64": "^1.0.0",
-    "mocha": "latest",
-    "mocha-junit-reporter": "latest",
     "q": "^1.5.1",
     "uuid": "^11.1.1"
   },

@@ -13,7 +13,7 @@ function initializeTests(projectManager, supportedTargetPlatforms, describeTests
     /** The platforms to test on. */
     var targetPlatforms = [];
     supportedTargetPlatforms.forEach(function (supportedPlatform) {
-        if (testUtil_1.TestUtil.readMochaCommandLineFlag(supportedPlatform.getCommandLineFlagName()))
+        if (testUtil_1.TestUtil.resolveBooleanVariables(process.env[supportedPlatform.getEnvironmentVariableName()]))
             targetPlatforms.push(supportedPlatform);
     });
     // Log current configuration
@@ -45,7 +45,7 @@ function initializeTests(projectManager, supportedTargetPlatforms, describeTests
      * Starts required emulators.
      */
     function setupTests() {
-        it("sets up tests correctly", function (done) {
+        it("sets up tests correctly", function () {
             var promises = [];
             targetPlatforms.forEach(function (platform) {
                 promises.push(platform.getEmulatorManager().bootEmulator(TestConfig.restartEmulators));
@@ -58,7 +58,7 @@ function initializeTests(projectManager, supportedTargetPlatforms, describeTests
                     // create the update project
                     return createTestProject(TestConfig.updatesDirectory);
                 }).then(function () { return null; }));
-            Q.all(promises).then(function () { done(); }, function (error) { done(error); });
+            return Q.all(promises);
         });
     }
     /**
@@ -72,13 +72,13 @@ function initializeTests(projectManager, supportedTargetPlatforms, describeTests
      */
     function createAndRunTests(targetPlatform) {
         describe("CodePush", function () {
-            before(function () {
+            beforeAll(function () {
                 ServerUtil.setupServer(targetPlatform);
                 return targetPlatform.getEmulatorManager().uninstallApplication(TestConfig.TestNamespace)
                     .then(projectManager.preparePlatform.bind(projectManager, TestConfig.testRunDirectory, targetPlatform))
                     .then(projectManager.preparePlatform.bind(projectManager, TestConfig.updatesDirectory, targetPlatform));
             });
-            after(function () {
+            afterAll(function () {
                 ServerUtil.cleanupServer();
                 return projectManager.cleanupAfterPlatform(TestConfig.testRunDirectory, targetPlatform).then(projectManager.cleanupAfterPlatform.bind(projectManager, TestConfig.updatesDirectory, targetPlatform));
             });
@@ -90,7 +90,6 @@ function initializeTests(projectManager, supportedTargetPlatforms, describeTests
     }
     // BEGIN TESTING //
     describe("CodePush " + projectManager.getPluginName() + " Plugin", function () {
-        this.timeout(100 * 60 * 1000);
         if (TestConfig.shouldSetup)
             describe("Setting Up For Tests", function () { return setupTests(); });
         else {

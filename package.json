@@ -22,14 +22,14 @@
     "test": "npm run build:tests && npm run test:setup && npm run test:fast",
     "test:android": "npm run build:tests && npm run test:setup:android && npm run test:fast:android",
     "test:ios": "npm run build:tests && npm run test:setup:ios && npm run test:fast:ios",
-    "test:setup": "mocha --recursive bin/test --android --ios --setup",
-    "test:setup:android": "mocha --recursive bin/test --android --setup",
-    "test:setup:ios": "mocha --recursive bin/test --ios --setup",
-    "test:fast": "mocha --recursive bin/test --android --ios",
-    "test:fast:android": "mocha --recursive bin/test --android",
-    "test:fast:ios": "mocha --recursive bin/test --ios",
-    "test:debugger:android": "mocha --recursive --inspect-brk=0.0.0.0 bin/test --android",
-    "test:debugger:ios": "mocha --recursive --inspect-brk=0.0.0.0 bin/test --ios",
+    "test:setup": "SETUP=true ANDROID=true IOS=true vitest run",
+    "test:setup:android": "SETUP=true ANDROID=true vitest run",
+    "test:setup:ios": "SETUP=true IOS=true vitest run",
+    "test:fast": "ANDROID=true IOS=true vitest run",
+    "test:fast:android": "ANDROID=true vitest run",
+    "test:fast:ios": "IOS=true vitest run",
+    "test:debugger:android": "ANDROID=true vitest run --inspect-brk=0.0.0.0 --no-file-parallelism",
+    "test:debugger:ios": "IOS=true vitest run --inspect-brk=0.0.0.0 --no-file-parallelism",
     "lint": "eslint test",
     "lint:fix": "eslint test --fix"
   },
@@ -46,8 +46,7 @@
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/assert": "^1.5.2",
     "@types/mkdirp": "^1.0.1",
-    "@types/mocha": "^10.0.0",
-    "@types/node": "^14.0.27",
+    "@types/node": "^20.19.43",
     "@types/q": "^1.5.4",
     "archiver": "latest",
     "body-parser": "latest",
@@ -55,20 +54,15 @@
     "eslint": "^10.13.0",
     "express": "latest",
     "mkdirp": "latest",
-    "mocha": "^11.7.6",
     "q": "^1.5.1",
     "run-sequence": "latest",
     "slash": "^3.0.0",
     "typescript": "^4.9.5",
-    "typescript-eslint": "^8.72.0"
+    "typescript-eslint": "^8.72.0",
+    "vitest": "^4.1.12"
   },
   "overrides": {
     "serialize-javascript": "^7.1.4",
-    "mocha": {
-      "diff": "^8.0.3",
-      "glob": "^14.0.7",
-      "minimatch": "^11.0.9"
-    },
     "archiver": {
       "readdir-glob": "^4.0.0"
     }
