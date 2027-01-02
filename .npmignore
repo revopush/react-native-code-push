@@ -32,6 +32,7 @@ Recipes/
 # Don't publish testing code
 bin/
 test/
+vitest.config.mjs
 
 # Remove after this framework is published on NPM
 code-push-plugin-testing-framework/
